@@ -6,6 +6,8 @@
 
 Try BlocStudio online: **https://ebarnabe.github.io/BlocStudio/**
 
+Download BlocStudio for Windows: **[BlocStudio.exe, latest version](https://github.com/eBarnabe/BlocStudio/releases/latest)**
+
 BlocStudio mixes two ideas:
 - **draw your window** as in Visual Basic: put down buttons, text boxes, images, sprites…;
 - **write what it does with blocks** that snap together, as in Scratch: “when Button1 is clicked”, “make Hero jump”…
@@ -18,7 +20,7 @@ The result can be exported as a **web page**, a **Windows application (.exe)** o
 
 Nothing to install:
 
-- **`BlocStudio.exe`** (Windows 10 and 11): the editor in its own window. This single file is enough: it contains the whole editor and can be copied or given as is.
+- **`BlocStudio.exe`** (Windows 10 and 11, [download it here](https://github.com/eBarnabe/BlocStudio/releases/latest)): the editor in its own window. This single file is enough: it contains the whole editor and can be copied or given as is.
 - or **`index.html`**, opened in Edge or Chrome.
 
 Then **📚 Examples** to open a ready-made program, or **📄 New** to start from an empty window.
