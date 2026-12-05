@@ -18,7 +18,7 @@ Le résultat s'exporte en **page web**, en **application Windows (.exe)** ou en 
 
 Rien à installer :
 
-- **`BlocStudio.exe`** (Windows 10 et 11) : l'éditeur dans sa propre fenêtre. Il doit rester à côté de `index.html`. Pour le bureau, faites-en un raccourci.
+- **`BlocStudio.exe`** (Windows 10 et 11) : l'éditeur dans sa propre fenêtre. Ce seul fichier suffit : il contient tout l'éditeur et peut être copié ou donné tel quel.
 - ou **`index.html`**, ouvert dans Edge ou Chrome.
 
 Puis **📚 Exemples** pour ouvrir un programme tout fait, ou **📄 Nouveau** pour partir d'une fenêtre vide.
@@ -103,7 +103,7 @@ Un programme exporté garde la langue de l'éditeur.
 | `lib/blockly/` | [Blockly](https://developers.google.com/blockly), la bibliothèque de blocs de Google |
 | `tests/` | Les tests automatiques |
 
-Il n'y a pas d'étape de construction : les fichiers sont utilisés tels quels. Seuls `BlocStudio.exe` et le lanceur se recompilent, et seulement si `lanceur/Lanceur.cs` ou `lanceur/Studio.cs` change :
+Il n'y a pas d'étape de construction : les fichiers sont utilisés tels quels. Seuls `BlocStudio.exe` et le lanceur se recompilent : si `lanceur/Lanceur.cs` ou `lanceur/Studio.cs` change, et avant de distribuer `BlocStudio.exe`, qui contient une copie des fichiers de l'éditeur (placé à côté de `index.html`, il utilise plutôt ceux du dossier) :
 
 ```
 powershell -ExecutionPolicy Bypass -File lanceur\construire.ps1

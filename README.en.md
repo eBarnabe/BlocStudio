@@ -18,7 +18,7 @@ The result can be exported as a **web page**, a **Windows application (.exe)** o
 
 Nothing to install:
 
-- **`BlocStudio.exe`** (Windows 10 and 11): the editor in its own window. It must stay next to `index.html`. For the desktop, make a shortcut to it.
+- **`BlocStudio.exe`** (Windows 10 and 11): the editor in its own window. This single file is enough: it contains the whole editor and can be copied or given as is.
 - or **`index.html`**, opened in Edge or Chrome.
 
 Then **📚 Examples** to open a ready-made program, or **📄 New** to start from an empty window.
@@ -105,7 +105,7 @@ The code is written in French (names, comments); every text shown on screen goes
 | `lib/blockly/` | [Blockly](https://developers.google.com/blockly), Google's block library |
 | `tests/` | The automated tests |
 
-There is no build step: the files are used as they are. Only `BlocStudio.exe` and the launcher are recompiled, and only if `lanceur/Lanceur.cs` or `lanceur/Studio.cs` changes:
+There is no build step: the files are used as they are. Only `BlocStudio.exe` and the launcher are recompiled: when `lanceur/Lanceur.cs` or `lanceur/Studio.cs` changes, and before giving out `BlocStudio.exe`, which holds a copy of the editor's files (next to `index.html`, it uses the folder's files instead):
 
 ```
 powershell -ExecutionPolicy Bypass -File lanceur\construire.ps1

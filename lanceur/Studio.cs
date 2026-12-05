@@ -1,4 +1,9 @@
-// BlocStudio en application Windows (BlocStudio.exe, à côté de index.html).
+// BlocStudio en application Windows (BlocStudio.exe).
+//
+// Les fichiers de l'éditeur (index.html, css, js, lib) sont intégrés à l'exécutable
+// (ressource « site.zip ») et extraits au premier lancement de chaque version dans
+// %LOCALAPPDATA%\BlocStudio\site-<empreinte>\ : le .exe se suffit à lui-même.
+// Placé à côté de index.html (dans le dépôt), il affiche plutôt ce dossier-là.
 //
 // L'éditeur est affiché dans une fenêtre WebView2 (le moteur d'Edge). Les fichiers
 // (projets, pages web, applications .exe) sont enregistrés directement par Windows
@@ -40,7 +45,8 @@ namespace BlocStudio
         public static readonly string DossierDonnees = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BlocStudio");
 
-        public static readonly string DossierSite = Path.GetDirectoryName(Application.ExecutablePath);
+        // Dossier servi à la page : celui de l'exécutable s'il contient BlocStudio, sinon le site extrait.
+        public static string DossierSite;
 
         [STAThread]
         static int Main()
@@ -50,17 +56,80 @@ namespace BlocStudio
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            if (!File.Exists(Path.Combine(DossierSite, "index.html")))
+            string dossierExe = Path.GetDirectoryName(Application.ExecutablePath);
+            if (File.Exists(Path.Combine(dossierExe, "index.html")) && File.Exists(Path.Combine(dossierExe, "js", "app.js")))
             {
-                MessageBox.Show("BlocStudio.exe doit rester dans le dossier de BlocStudio, à côté du fichier index.html.\n\n" +
-                    "Pour le lancer depuis le bureau, créez plutôt un raccourci (clic droit → Envoyer vers → Bureau).",
-                    "BlocStudio", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return 1;
+                DossierSite = dossierExe;
+            }
+            else
+            {
+                try { DossierSite = ExtraireSite(); }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("BlocStudio n'a pas pu préparer ses fichiers dans « " + DossierDonnees + " ».\n\n" + ex.Message,
+                        "BlocStudio", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return 1;
+                }
             }
 
             PreparerChargeurNatif();
             Ouvrir();
             return 0;
+        }
+
+        // Extrait la ressource site.zip dans site-<empreinte> (une seule fois par version),
+        // puis supprime les dossiers des versions précédentes.
+        static string ExtraireSite()
+        {
+            byte[] zip;
+            using (Stream flux = Assembly.GetExecutingAssembly().GetManifestResourceStream("site.zip"))
+            {
+                if (flux == null) throw new InvalidOperationException("Les fichiers de BlocStudio ne sont pas intégrés à cet exécutable.");
+                zip = new byte[flux.Length];
+                int lus = 0;
+                while (lus < zip.Length) lus += flux.Read(zip, lus, zip.Length - lus);
+            }
+            string empreinte;
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+                empreinte = BitConverter.ToString(sha.ComputeHash(zip), 0, 8).Replace("-", "").ToLowerInvariant();
+
+            string dossier = Path.Combine(DossierDonnees, "site-" + empreinte);
+            if (!File.Exists(Path.Combine(dossier, "index.html")))
+            {
+                // Extraction dans un dossier temporaire, renommé à la fin : jamais de site à moitié extrait.
+                string temporaire = dossier + "." + Process.GetCurrentProcess().Id + ".tmp";
+                if (Directory.Exists(temporaire)) Directory.Delete(temporaire, true);
+                Directory.CreateDirectory(temporaire);
+                string racine = Path.GetFullPath(temporaire) + Path.DirectorySeparatorChar;
+                using (var archive = new System.IO.Compression.ZipArchive(new MemoryStream(zip)))
+                {
+                    foreach (var entree in archive.Entries)
+                    {
+                        if (entree.FullName.EndsWith("/")) continue;
+                        string chemin = Path.GetFullPath(Path.Combine(temporaire, entree.FullName));
+                        if (!chemin.StartsWith(racine, StringComparison.OrdinalIgnoreCase)) continue;
+                        Directory.CreateDirectory(Path.GetDirectoryName(chemin));
+                        using (Stream e = entree.Open())
+                        using (FileStream s = File.Create(chemin))
+                            e.CopyTo(s);
+                    }
+                }
+                if (Directory.Exists(dossier)) Directory.Delete(dossier, true);
+                try { Directory.Move(temporaire, dossier); }
+                catch
+                {
+                    // Une autre fenêtre BlocStudio l'a extrait en même temps.
+                    if (!File.Exists(Path.Combine(dossier, "index.html"))) throw;
+                    try { Directory.Delete(temporaire, true); } catch { }
+                }
+            }
+
+            foreach (string ancien in Directory.GetDirectories(DossierDonnees, "site-*"))
+            {
+                if (string.Equals(Path.GetFullPath(ancien), Path.GetFullPath(dossier), StringComparison.OrdinalIgnoreCase)) continue;
+                try { Directory.Delete(ancien, true); } catch { }
+            }
+            return dossier;
         }
 
         // Méthode séparée : les types WebView2 ne doivent être chargés

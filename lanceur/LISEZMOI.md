@@ -22,8 +22,13 @@ Ce que le lanceur écrit sur le disque, dans `%LOCALAPPDATA%\BlocStudio\` :
 
 ## BlocStudio.exe (l'éditeur en application Windows)
 
-`BlocStudio.exe`, à la racine, affiche `index.html` dans une fenêtre WebView2
-(le dossier est servi sous l'adresse fictive `https://blocstudio.example/`).
+`BlocStudio.exe`, à la racine, affiche l'éditeur dans une fenêtre WebView2,
+sous l'adresse fictive `https://blocstudio.example/`. Il se suffit à lui-même :
+`construire.ps1` y intègre `index.html`, `css\`, `js\`, `lib\` et les licences
+(ressource `site.zip`), extraits au premier lancement de chaque version dans
+`%LOCALAPPDATA%\BlocStudio\site-<empreinte>\` (les versions précédentes sont
+effacées). Placé à côté de `index.html` (dans le dépôt), il affiche plutôt ce
+dossier : les modifications des fichiers JS se voient sans reconstruire.
 Les fichiers créés par « Enregistrer » et « Exporter » sont écrits par Windows
 avec une boîte « Enregistrer sous » : contrairement aux téléchargements du
 navigateur, ils ne portent pas la marque « venant d'Internet », qui bloque les
@@ -32,11 +37,12 @@ déclenche SmartScreen. Le dialogue entre la page et la fenêtre est décrit en
 tête de `Studio.cs`. Son profil (projet en cours…) est dans
 `%LOCALAPPDATA%\BlocStudio\Studio\`.
 
-`BlocStudio.exe` doit rester à côté de `index.html` (pour le bureau : un raccourci).
+L'adresse ne change pas d'une version à l'autre : le projet en cours est conservé.
 
 ## Reconstruire
 
-Uniquement si `Lanceur.cs` ou `Studio.cs` est modifié :
+Si `Lanceur.cs` ou `Studio.cs` est modifié, et avant de distribuer `BlocStudio.exe`
+(pour qu'il contienne la dernière version des fichiers de l'éditeur) :
 
 ```
 powershell -ExecutionPolicy Bypass -File lanceur\construire.ps1
@@ -51,6 +57,6 @@ rien à installer. Le script régénère aussi `js/lanceur-data.js` et `BlocStud
 |---|---|
 | `Lanceur.cs` | Code source du lanceur |
 | `Studio.cs` | Code source de `BlocStudio.exe` (l'éditeur en application Windows) |
-| `construire.ps1` | Compile le lanceur et `BlocStudio.exe`, met à jour `js/lanceur-data.js` |
+| `construire.ps1` | Compile le lanceur, met à jour `js/lanceur-data.js`, puis compile `BlocStudio.exe` avec les fichiers de l'éditeur |
 | `creer-icone.ps1` | Dessine `icone.ico` (appelé par `construire.ps1` si l'icône manque) |
 | `sdk\` | Kit WebView2 de Microsoft (paquet NuGet `Microsoft.Web.WebView2` 1.0.2903.40, DLL signées Microsoft, voir `LICENSE.txt`) |
